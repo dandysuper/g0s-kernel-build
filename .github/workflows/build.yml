@@ -57,8 +57,15 @@ jobs:
       CCACHE_BASEDIR: ${{ github.workspace }}
       CCACHE_COMPILERCHECK: content
       CCACHE_COMPRESS: '1'
-      # Latest dev commit verified on 2026-11-14; pin kernel and manager together.
-      KSU_REF: 7ccf61479621f240c0d968ef46f1b167b6ceb500
+      # KernelSU Next trunk commit, pinned so the kernel and the manager APK are
+      # always built from the same source. UAPI stays 6.
+      #
+      # Upstream renamed the old dev branch: `next` now lives on as `legacy`
+      # (e5f5ec99, 2026-11-09) and `dev` is the trunk. 8c5fcb3a is `dev` HEAD as
+      # of 2026-11-27, which is what the manager below is built from:
+      #   KernelSU_Next_v3.4.2-339-g8c5fcb3a_33694-release.apk
+      #   (KernelSU-Next "Build Manager CI" run 46036727300, same commit)
+      KSU_REF: 8c5fcb3a172b4a036e4bd891f316284a00516129
       LOCALVERSION: ""
 
     steps:
@@ -346,6 +353,7 @@ jobs:
             echo ""
             echo "- kernel: Jebus Kernel ($VERSION), no SCM/dirty suffix"
             echo "- KernelSU Next: pinned UAPI 6 commit $KSU_REF"
+            echo "  matching manager: KernelSU_Next_v3.4.2-339-g8c5fcb3a_33694-release.apk"
             echo "- BCM4389 Wi-Fi (BCMDHD_PCIE) + BCM BT (BCM43XX): enabled"
             echo "- Fingerprint: repeated QBT2000 IPC/WUHB toggles return success (fix compiled into fingerprint.ko)"
             echo "- Exynos BTS/CPUPM & scheduler: rt_mutex BTS bandwidth voting fix, atomic CPUPM notifier, rt_mutex uid_sys_stats, and upstream 5.10 idle/PELT/misfit scheduler fixes"
