@@ -6,14 +6,52 @@ All pre-patched, ready-to-flash partition images and modules are included direct
 
 ---
 
+## Rebuild for ROM 20261124
+
+`kernel_files/` now holds a kernel rebuilt against the **LineageOS 24.0-20261124-NIGHTLY-g0s** ROM,
+which the phone took as an OTA after the previous custom kernel was flashed. An OTA replaces
+`boot`, `vendor_boot` and `vendor_dlkm`, so the custom kernel and its root go away with it and the
+kernel has to be rebuilt against the new ROM's own ramdisks.
+
+| | Previous build | This build |
+|---|---|---|
+| ROM | `24.0-20261110` | `24.0-20261124-NIGHTLY-g0s` |
+| KernelSU Next | `7ccf6147` (`next`, UAPI 6) | `8c5fcb3a` (`dev` trunk, UAPI 6) |
+| Matching manager | `3.4.2-198-g7ccf6147` / 33553 | `3.4.2-339-g8c5fcb3a` / 33694 |
+| Kernel release | `5.10.260-Jebus-Kernel` | `5.10.260-Jebus-Kernel` |
+| Modules | 320 (+`hid-primax.ko`) | 320 (+`hid-primax.ko`) |
+| CI run | `43622498495` | [`46120698781`](https://github.com/dandysuper/g0s-kernel-build/actions/runs/46120698781) |
+
+Upstream renamed its trunk: `next` is now `legacy` (`e5f5ec99`, 2026-11-09) and `dev` is the trunk,
+so `.github/workflows/build.yml` pins `KSU_REF` to `dev` HEAD and the release notes name the manager
+built from that same commit.
+
+The inputs were dumped from the phone rather than taken from the OTA zip: `adb root` works on this ROM,
+so `boot`, `vendor_boot` and `dtbo` came from `/dev/block/by-name/*`, `vendor_dlkm` from
+`/dev/block/mapper/vendor_dlkm`, plus `/vendor_dlkm/lib/modules/modules.load` and `/vendor_dlkm/etc`.
+The module files in `kernel_files/` are the same sizes as before; only the ramdisk, DTB, bootconfig
+and `vendor_dlkm` metadata came from the new ROM. Nothing from the old ROM is used any more.
+
+Sizes: `boot.img` 34,545,664 (partition 67,108,864), `vendor_boot.img` 17,156,096 (33,554,432),
+`vendor_dlkm.img` 19,685,376 (exact partition size), `dtbo.img` byte-identical to the ROM's own.
+`modules.load` in the early ramdisk is the same 313 entries, byte for byte, as the list that was
+verified working; `/vendor_dlkm/lib/modules/modules.load` is unchanged at its five entries.
+
+Flash with [`flash_kernel_fastboot.sh`](flash_kernel_fastboot.sh): it dumps the current four
+partitions to `backups/pre-flash-<timestamp>/` first, then writes `boot`, `vendor_boot`, `dtbo` and
+`vendor_dlkm` through fastbootd — `vendor_dlkm` is inside `super`, so a sideload of plain images
+cannot reach it. The stock partitions of this ROM are kept in `backups/stock-20261124/` with checksums.
+
+---
+
 ## 1. Hardware & Software Status
 
 | Component | Status | Details |
 | :--- | :---: | :--- |
 | **Model** | ✅ | Samsung Galaxy S22+ (`SM-S906B`, Exynos 2200 / `s5e9925`, `g0s`) |
 | **Android OS** | ✅ | **Official** LineageOS 24.0 (Android 17 / SDK 37) |
-| **Kernel** | ✅ | ExtremeKRNL 5.10.260 (`5.10.260-g0d060df61c11-dirty`) |
-| **Root Solution** | ✅ | KernelSU Next UAPI 6 (Manager v3.4.2+) |
+| **Kernel** | ✅ | Jebus Kernel `5.10.260-Jebus-Kernel`, rebuilt for ROM `24.0-20261124` |
+| **Root Solution** | ✅ | KernelSU Next UAPI 6 (`dev` `8c5fcb3a`, manager `3.4.2-339-g8c5fcb3a`) |
 | **Wi-Fi 6 / 5 GHz** | ✅ | Broadcom BCM4389 (`dhd.ko` via PCIe), persistent across cold/warm reboots |
 | **Ultrasonic Biometrics** | ✅ | Qualcomm QBT2608 3D Sonic Gen 2 (`qbt2000` / SPI), 100% enrollment & unlock |
 | **Under-Display FOD** | ✅ | Hardware TSP bounding box mapped (`set_fod_rect,426,1675,654,1903`) |

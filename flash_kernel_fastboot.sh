@@ -54,6 +54,12 @@ done
 say "== 1. check images in $DIR =="
 for image in boot vendor_boot dtbo vendor_dlkm; do
   file="$DIR/$image.img"
+  # repack.py writes boot/vendor_boot/vendor_dlkm; dtbo is the ROM's own image
+  # (the kernel does not provide one) and is only staged into $DIR, so fall back
+  # to the copy the repack used.
+  if [ ! -f "$file" ] && [ "$image" = "dtbo" ] && [ -f "work/ek/files/dtbo.img" ]; then
+    file="work/ek/files/dtbo.img"
+  fi
   [ -f "$file" ] || die "missing $file - repack first (repack.py)"
   size=$(size_of "$file")
   case "$image" in

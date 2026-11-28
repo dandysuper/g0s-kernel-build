@@ -1,0 +1,15 @@
+builder_commit=944d8435c6e5f24cea4596a32d0ae9a871fe473a
+kernel_commit=0d060df61c1125871f02ac5079db51952706e3b7
+kernelsu_commit=8c5fcb3a172b4a036e4bd891f316284a00516129
+clang_commit=54220fd601050b350b2af7adc913089ebf0e7aed
+kernel_release=5.10.260-Jebus-Kernel
+source_date_epoch=1789817415
+source_patch=0001-fingerprint-qbt2000-idempotent-irq-toggles.patch sha256=6e8044d83378fc799a1245d5479c5278cc28773bcca1872176abc146b230694a
+source_patch=0002-bts-fix-bw-voting-race-and-use-rt-mutex.patch sha256=b6ada7c138a4f924e295953f06a00b20b4a7305350de35e05d9842e2a1eea389
+source_patch=0003-cpupm-use-atomic-notifier-for-cpupm-events.patch sha256=429fc52422db31f578f9595296d838f48a89349b63835494d34e73a39c18e7ad
+source_patch=0004-uid-sys-stats-convert-uid-lock-to-rt-mutex.patch sha256=82aa8bacf81c8aa27332f751c58979703bf0e01da7dfeb6ac1f0abbae5694f68
+source_patch=0005-sched-backport-idle-and-fair-pelt-misfit-fixes.patch sha256=c615e00884fa95df49d6135e1cbfce7bd80bc715f5d431b273e8fd3621a4ac1c
+Android (7284624, based on r416183b) clang version 12.0.5 (https://android.googlesource.com/toolchain/llvm-project c935d99d7cf2016289302412d708641d52d2f7ee)
+Target: x86_64-unknown-linux-gnu
+Thread model: posix
+InstalledDir: /home/runner/work/g0s-kernel-build/g0s-kernel-build/clang-prebuilt/bin
