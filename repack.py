@@ -245,13 +245,16 @@ def build_ramdisk_fragment(module_dir, modules_load, out_cpio, out_lz4):
 
 
 def build_boot(image, out_boot):
+    # The OS version and patch level are copied from the ROM's own boot.img
+    # header (LineageOS 24.0-20261124-NIGHTLY: 17.0.0 / 2026-11) so the repacked
+    # image advertises the same platform build the rest of the partitions carry.
     run([
         sys.executable, MKBOOTIMG,
         "--header_version", "4",
         "--kernel", image,
         "--ramdisk", os.path.join(WORK, "boot", "ramdisk"),
         "--os_version", "17.0.0",
-        "--os_patch_level", "2026-10",
+        "--os_patch_level", "2026-11",
         "--output", out_boot,
     ])
 
